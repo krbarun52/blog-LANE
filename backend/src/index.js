@@ -5,10 +5,10 @@ import { initDatabase } from './db/init.js'
 try{
 await initDatabase()
 //const PORT = 3000
-const PORT = process.env.PORT
-app.listen(PORT)
-console.info(`express server running on http://localhost:${PORT}`)
-}
+const PORT = process.env.PORT || 3000
+app.listen(PORT, '0.0.0.0', () => {
+    console.info(`Express server running on port ${PORT}`)
+})}
 catch(err) {
 console.error('error connecting to database:', err)
 }
