@@ -5,8 +5,14 @@ dotenv.config()
 import { app } from './app.js'
 import { initDatabase } from './db/init.js'
 
-// Connect to MongoDB before handling requests
-await initDatabase()
+try {
+    await initDatabase()
 
-// Export Express app for Vercel
-export default app
+    const PORT = process.env.PORT || 3000
+
+    app.listen(PORT, '0.0.0.0', () => {
+        console.info(`Express server running on port ${PORT}`)
+    })
+} catch (err) {
+    console.error('Error connecting to database:', err)
+}
