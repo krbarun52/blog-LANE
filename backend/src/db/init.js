@@ -1,10 +1,26 @@
+
 import mongoose from 'mongoose'
-export function initDatabase() {
+
+let connectionPromise = null
+
+export async function initDatabase() {
     const DATABASE_URL = process.env.DATABASE_URL
-    //const DATABASE_URL = 'mongodb://localhost:27017/blog'
-    mongoose.connection.on('open', () => {
-    console.info('successfully connected to database:')
-    })
-    const connection = mongoose.connect(DATABASE_URL)
-return connection
+
+    if (!DATABASE_URL) {
+        throw new Error('DATABASE_URL is not defined')
+    }
+
+    if (mongoose.connection.readyState === 1) {
+        return mongoose.connection
+    }
+
+    if (!connectionPromise) {
+        connectionPromise = mongoose.connect(DATABASE_URL)
+            .catch((err) => {
+                connectionPromise = null
+                throw err
+            })
+    }
+
+    return connectionPromise
 }
